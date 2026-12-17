@@ -18,15 +18,11 @@ import {
   call,
   type ImagePreview,
   isInterruptMarker,
-  pathFileName,
-  pathStartsWith,
-  pathStyle,
   SmeltButton,
   SmeltIcon,
   SmeltImagePreview,
   SmeltNativeWindowDrag,
   theme,
-  workspaceDirectory,
 } from "smelt/sdk";
 import { MemoryChangesCard } from "./cards.tsx";
 import { Composer } from "./composer.tsx";
@@ -38,6 +34,15 @@ import {
 } from "./conversation_model.ts";
 import { EditDiffDialog, type EditDiffDialogState } from "./edit_diff_dialog.tsx";
 import { ct } from "./i18n.ts";
+import { PinnedLinksBar } from "./pinned_bar.tsx";
+import {
+  autoPinDevLinksForWorkspace,
+  ensureProjectPinsLoaded,
+  isTextPinnedForProject,
+  projectScopeKey,
+  resolveProjectName,
+  togglePinMessageForProject,
+} from "./pinned_links.ts";
 import {
   applyPendingConfigSelection,
   buildConversationLayout,
@@ -60,6 +65,7 @@ import { PromptRail, type PromptRailItem } from "./prompt_rail.tsx";
 import { SubagentDrawer } from "./subagents.tsx";
 
 export { forgetConversation } from "./conversation_model.ts";
+export { configurePinnedLinksStore } from "./pinned_links.ts";
 export type { SmeltConversationSpec, SmeltConversationStart } from "./conversation_model.ts";
 
 /** `<SmeltConversation>` 的命令式接口（`conversationRef` 给出）。 */
@@ -439,17 +445,39 @@ function ConversationView(view: { props: SmeltConversationProps; model: Conversa
   const currentAgentMeta = computed(() => agentMeta(agentId()));
   // 对话所在的项目名：cwd 落在打开的某个项目里（含它的工作树）才算，取最深的那个根。
   // 智能体自己的目录、工作台对话的托管目录都不是项目，不显示。
-  const projectName = computed(() => {
-    const dir = cwd();
-    if (!dir) return null;
-    const style = pathStyle(props.machine);
-    const roots: string[] = workspaceDirectory(props.machine)?.projects ?? [];
-    let best: string | null = null;
-    for (const root of roots) {
-      if (!pathStartsWith(style, dir, root)) continue;
-      if (best == null || root.length > best.length) best = root;
+  const projectName = computed(() => resolveProjectName(props.machine, cwd()));
+  const projectKey = computed(() => projectScopeKey(props.machine, cwd()));
+  effect(() => {
+    const key = projectKey();
+    if (key) void ensureProjectPinsLoaded(key);
+  });
+
+  let sawActiveTurn = false;
+  let lastAutoCheckedMsgKey = "";
+  effect(() => {
+    const active = turnActive();
+    if (active) {
+      sawActiveTurn = true;
+      return;
     }
-    return best ? pathFileName(style, best) : null;
+    if (!sawActiveTurn || !settled() || streamingGlobalIndex() != null) return;
+    const key = projectKey();
+    if (!key) return;
+    const rows = displayRows();
+    for (let i = rows.length - 1; i >= 0; i -= 1) {
+      const row = rows[i];
+      const msg = row?.entry?.Assistant;
+      if (!msg || msg.thought) continue;
+      const text = String(msg.text ?? "").trim();
+      if (!text) continue;
+      sawActiveTurn = false;
+      const msgKey = `${key}\0${props.sessionId}\0${row.globalIndex}\0${text.length}`;
+      if (msgKey !== lastAutoCheckedMsgKey) {
+        lastAutoCheckedMsgKey = msgKey;
+        void autoPinDevLinksForWorkspace(key, text);
+      }
+      return;
+    }
   });
   const bringsContent = computed(() =>
     launchBringsContent({ dirAcp: props.directoryAcp, start: props.start }),
@@ -740,6 +768,11 @@ function ConversationView(view: { props: SmeltConversationProps; model: Conversa
               }}
               onInspectSubagent={(sub) => inspectedSubagent.set(sub)}
               onOpenConversation={props.onOpenConversation}
+              isMessagePinned={(text) => isTextPinnedForProject(projectKey(), text)}
+              onTogglePinMessage={(text) => {
+                const key = projectKey();
+                if (key) void togglePinMessageForProject(key, text);
+              }}
             />
           </If>
         </If>
@@ -860,8 +893,13 @@ function ConversationView(view: { props: SmeltConversationProps; model: Conversa
           onOpenAgentMemory={props.onOpenAgentMemory}
         />
 
+        {/* 项目共享常驻链接 / 置顶信息栏（输入框正上方） */}
+        <PinnedLinksBar projectKey={projectKey} />
+
         {/* 底部输入栏 */}
         <Composer
+          agentId={agentId}
+          sessionId={() => props.sessionId}
           machine={() => props.machine ?? null}
           cwd={cwd}
           visible={visible}

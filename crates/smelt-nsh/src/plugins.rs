@@ -1497,12 +1497,21 @@ impl HostInner {
                 && let Some(entry) = self.plugins.get(vm_id)
                 && entry.ready_members.contains(&target_plugin)
             {
-                by_vm
+                let list = &mut by_vm
                     .entry(vm_id.clone())
                     .or_insert_with(|| (entry.channel.clone(), Vec::new()))
-                    .1
-                    .append(&mut batch);
+                    .1;
+                list.append(&mut batch);
             }
+        }
+        // 多插件共享同一 VM 时，按插件 id 字典序遍历会先把后挂插件的 mount 排在先卸插件的
+        // unmount 前面（若复用同一 slot target 或 instance，后者会抹掉前者）。统一先 unmount 再 mount/update。
+        for (_, batch) in by_vm.values_mut() {
+            batch.sort_by_key(|op| match op.get("op").and_then(Value::as_str) {
+                Some("unmount") => 0u8,
+                Some("mount") => 1u8,
+                _ => 2u8,
+            });
         }
         by_vm.into_values().collect()
     }

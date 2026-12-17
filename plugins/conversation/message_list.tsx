@@ -251,6 +251,8 @@ function MessageContextWrapper(props: {
   canEditResend: () => boolean;
   onFork: () => void;
   onEditResend: () => void;
+  isPinned?: () => boolean;
+  onTogglePin?: () => void;
   children: any;
 }) {
   // 用原生 onContextMenu + Menu.popup 代替 <ContextMenu>：后者在触发器上挂了 Touch 手势，
@@ -307,6 +309,12 @@ function MessageContextWrapper(props: {
           items.push({
             label: ct("action.edit_resend"),
             onSelect: props.onEditResend,
+          });
+        }
+        if (props.onTogglePin && fullText.trim().length > 0) {
+          items.push({
+            label: props.isPinned?.() ? ct("action.unpin_project") : ct("action.pin_project"),
+            onSelect: props.onTogglePin,
           });
         }
         const extra = Array.isArray(raw) ? toDesktopMenuItems(raw) : [];
@@ -741,6 +749,8 @@ export function MessageList(props: {
   onForkAt: (globalIndex: number, role: "user" | "assistant") => void;
   onEditResendAt: (globalIndex: number, text: string) => void;
   onRetryTurn: () => void;
+  isMessagePinned?: (text: string) => boolean;
+  onTogglePinMessage?: (text: string) => void;
   onInspectSubagent: (sub: { id: string; title: string }) => void;
   onOpenConversation?: (sid: string) => void;
   listRef?: (api: any) => void;
@@ -1057,6 +1067,7 @@ export function MessageList(props: {
                                       style={{
                                         fontSize: (14 / 16) * (look().rem ?? 16),
                                         lineHeight: (21 / 16) * (look().rem ?? 16),
+                                        color: look().palette.text,
                                       }}
                                     >
                                       {userText()}
@@ -1140,6 +1151,8 @@ export function MessageList(props: {
                             canEditResend={() => false}
                             onFork={() => props.onForkAt(r().globalIndex, "assistant")}
                             onEditResend={() => {}}
+                            isPinned={() => Boolean(props.isMessagePinned?.(bodyText()))}
+                            onTogglePin={() => props.onTogglePinMessage?.(bodyText())}
                           >
                             <View style={{ width: "100%", paddingVertical: 4, gap: 4 }}>
                               <LinkedMarkdown
@@ -1177,6 +1190,19 @@ export function MessageList(props: {
                                         icon="icons/git-branch.svg"
                                         tooltip={ct("action.fork")}
                                         onPress={() => props.onForkAt(r().globalIndex, "assistant")}
+                                      />
+                                    </If>
+                                    <If when={Boolean(props.onTogglePinMessage) && bodyText().trim().length > 0}>
+                                      <SmeltButton
+                                        variant="quiet"
+                                        size="sm"
+                                        icon={props.isMessagePinned?.(bodyText()) ? "icons/pin-off.svg" : "icons/pin.svg"}
+                                        tooltip={
+                                          props.isMessagePinned?.(bodyText())
+                                            ? ct("action.unpin_project")
+                                            : ct("action.pin_project")
+                                        }
+                                        onPress={() => props.onTogglePinMessage?.(bodyText())}
                                       />
                                     </If>
                                   </If>

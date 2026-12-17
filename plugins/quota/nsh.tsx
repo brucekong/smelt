@@ -5,9 +5,11 @@ import {
   call,
   initHost,
   locale,
+  onCommand,
   onEvent,
   quotaFacts,
   quotaTarget,
+  registerCommands,
   registerViews,
   safeArea,
   SmeltButton,
@@ -27,7 +29,13 @@ import {
   waitOnline,
 } from "smelt/sdk";
 
-import { BAR, BAR_NAME, SETTINGS_NAME, SETTINGS_VIEW } from "./contract.js";
+import {
+  BAR,
+  BAR_NAME,
+  REFRESH_COMMAND_NAME,
+  SETTINGS_NAME,
+  SETTINGS_VIEW,
+} from "./contract.js";
 import {
   REFRESH_MS,
   REFRESH_TIMEOUT_MS,
@@ -154,6 +162,19 @@ function setEnabled(id: string, enabled: boolean) {
     });
 }
 
+onCommand(({ name, args }) => {
+  if (name === REFRESH_COMMAND_NAME) {
+    const target = typeof args?.target === "string" && args.target.trim() ? args.target.trim() : null;
+    if (target) {
+      requestRefresh(target);
+    } else {
+      wake?.();
+    }
+    return { ok: true };
+  }
+  return null;
+});
+
 onEvent((event) => {
   if (event?.type === "shown_views_changed") {
     const shown = viewShown(SETTINGS_VIEW);
@@ -183,6 +204,18 @@ bootTask(async () => {
       },
     },
   ]);
+
+  await registerCommands(
+    [
+      {
+        name: REFRESH_COMMAND_NAME,
+        title: text("refresh_command"),
+        requires_args: true,
+        args: ["target"],
+      },
+    ],
+    text("title"),
+  );
 
   if (!loopStarted) {
     loopStarted = true;

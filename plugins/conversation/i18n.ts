@@ -27,6 +27,8 @@ const TABLE: Record<string, { en: string; zh: string }> = {
   "action.copy_image": { en: "Copy image", zh: "复制图片" },
   "action.copied": { en: "Copied", zh: "已复制" },
   "action.fork": { en: "Fork from here", zh: "从此处分叉" },
+  "action.pin_project": { en: "Pin to workspace", zh: "置顶到当前工作区" },
+  "action.unpin_project": { en: "Unpin", zh: "取消置顶" },
   "action.edit_resend": { en: "Edit & resend", zh: "编辑并重发" },
   "action.retry_turn": { en: "Retry turn", zh: "重试本轮" },
   "action.open_in_file": { en: "Open in editor", zh: "在文件里打开" },
@@ -98,6 +100,25 @@ const TABLE: Record<string, { en: string; zh: string }> = {
   "queue.send_now": { en: "Send now", zh: "立即发送" },
   "queue.withdraw": { en: "Withdraw", zh: "撤回" },
   "queue.clear": { en: "Clear queue", zh: "清空队列" },
+  "antigravity_account.google": { en: "Google account", zh: "Google 账户" },
+  "antigravity_account.menu_title": { en: "Antigravity accounts", zh: "Antigravity 账户" },
+  "antigravity_account.tooltip_active": {
+    en: "Antigravity account: %{account}",
+    zh: "Antigravity 账户：%{account}",
+  },
+  "antigravity_account.tooltip_default": {
+    en: "Antigravity Google account",
+    zh: "Antigravity Google 账户",
+  },
+  "antigravity_account.import_current": {
+    en: "Import current agy login",
+    zh: "导入当前 agy 登录",
+  },
+  "antigravity_account.restart_to_apply": {
+    en: "Restart session to use new account",
+    zh: "重启对话以应用新账户",
+  },
+  "antigravity_account.settings": { en: "Sign-in settings…", zh: "登录设置…" },
   "queue.current_turn": { en: "Steer", zh: "插话" },
   "queue.next_turn": { en: "Follow-up", zh: "下轮" },
   "process.working": { en: "Working", zh: "执行中" },
@@ -166,6 +187,15 @@ const TABLE: Record<string, { en: string; zh: string }> = {
   "file.partial": { en: "Showing the first %{shown} of %{total}", zh: "只显示开头 %{shown}（共 %{total}）" },
   "file.fetch_starting": { en: "Preparing download…", zh: "准备下载…" },
   "file.fetch_progress": { en: "Downloading %{done} / %{total}", zh: "正在下载 %{done} / %{total}" },
+  "pins.open_browser": { en: "Open in browser", zh: "在浏览器打开" },
+  "pins.copy_url": { en: "Copy URL", zh: "复制链接" },
+  "pins.remove_link": { en: "Remove", zh: "移除" },
+  "pins.add": { en: "Add link", zh: "添加常用链接" },
+  "pins.toggle_notes": { en: "Toggle pinned messages", zh: "展开/收起置顶原文" },
+  "pins.clear": { en: "Clear pinned items", zh: "清空项目置顶" },
+  "pins.view_notes": { en: "Pinned info (%{count})", zh: "置顶信息 (%{count})" },
+  "pins.label_placeholder": { en: "Label", zh: "名称（可选）" },
+  "pins.confirm_add": { en: "Add", zh: "添加" },
 };
 
 export function ct(key: string, params?: Record<string, string | number>): string {

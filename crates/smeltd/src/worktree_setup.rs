@@ -30,17 +30,43 @@ pub(crate) fn run_setup_scripts(
         .iter()
         .filter_map(|repository| {
             let script = repository.root.join(SETUP_SCRIPT);
-            script.is_file().then(|| {
+            if script.is_file() {
                 let (success, output) =
                     run_script(&script, &repository.root, &repository.worktree, &task_root);
-                WorkspaceWorksetSetupResult {
+                Some(WorkspaceWorksetSetupResult {
                     repository: repository.name.clone(),
                     success,
                     output: if success { String::new() } else { output },
-                }
-            })
+                })
+            } else {
+                symlink_node_modules(&repository.root, &repository.worktree);
+                None
+            }
         })
         .collect()
+}
+
+/// 源仓库没有自定义 `.smelt/worktree-setup` 时，自动把顶层 `node_modules` 软链到新 worktree，
+/// 避免每次建工作树都重新 `npm install`；失败或已存在时静默跳过，不影响工作树创建。
+fn symlink_node_modules(source: &Path, worktree: &Path) {
+    let src = source.join("node_modules");
+    let dst = worktree.join("node_modules");
+    if !src.is_dir() || std::fs::symlink_metadata(&dst).is_ok() {
+        return;
+    }
+    #[cfg(unix)]
+    let res = std::os::unix::fs::symlink(&src, &dst);
+    #[cfg(windows)]
+    let res = std::os::windows::fs::symlink_dir(&src, &dst);
+    #[cfg(not(any(unix, windows)))]
+    let res: std::io::Result<()> = Ok(());
+    if let Err(err) = res {
+        eprintln!(
+            "[worktree-setup] 软链 node_modules 失败（{} -> {}）：{err}",
+            src.display(),
+            dst.display()
+        );
+    }
 }
 
 fn run_script(script: &Path, source: &Path, worktree: &Path, task_root: &Path) -> (bool, String) {

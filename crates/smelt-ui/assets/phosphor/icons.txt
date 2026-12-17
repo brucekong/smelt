@@ -21,6 +21,7 @@ replace             swap
 case-sensitive      text-aa
 
 # 方向
+chevron-up          caret-up
 chevron-down        caret-down
 chevron-left        caret-left
 chevron-right       caret-right

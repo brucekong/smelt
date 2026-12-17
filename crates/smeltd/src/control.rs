@@ -213,7 +213,11 @@ fn dispatch_control(
             Ok(result) => success_value(control_version, &request_id, result),
             Err(error) => error_value(control_version, request_id, error),
         },
-        ControlMethod::ProcessRun => match process_run(params) {
+        proc_method @ (ControlMethod::ProcessRun
+        | ControlMethod::ProcessStart
+        | ControlMethod::ProcessEvents
+        | ControlMethod::ProcessStdin
+        | ControlMethod::ProcessKill) => match process_call(proc_method, params) {
             Ok(result) => success_value(control_version, &request_id, result),
             Err(error) => error_value(control_version, request_id, error),
         },
@@ -1861,12 +1865,17 @@ pub(crate) fn handle_control<C: ClientSocket + crate::protocol::PeerSource>(
     let _ = smelt_runtime_client::protocol::write_json_line(&mut conn, &response);
 }
 
-/// `process.run`：程序跑在控制连接这条线程上，等它退出再回包（每条连接一个线程，不堵别的调用）。
-fn process_run(params: serde_json::Value) -> Result<serde_json::Value, ControlError> {
+/// `process.*`：一次性执行或交互式会话控制，在控制连接线程上运行，不阻塞其它调用。
+fn process_call(
+    method: ControlMethod,
+    params: serde_json::Value,
+) -> Result<serde_json::Value, ControlError> {
     use smelt_core::process_run::{self, ProcessRunError};
-    use smelt_runtime_client::protocol::process::ProcessRunParams;
-    let params = decode_params::<ProcessRunParams>(params)?;
-    let result = process_run::run(&params).map_err(|error| {
+    use smelt_runtime_client::protocol::process::{
+        ProcessEventsParams, ProcessKillParams, ProcessRunParams, ProcessStartParams,
+        ProcessStdinParams,
+    };
+    let map_err = |error: ProcessRunError| {
         let code = match error {
             ProcessRunError::Invalid(_) => ControlErrorCode::InvalidParams,
             ProcessRunError::NotFound(_) => ControlErrorCode::NotFound,
@@ -1874,9 +1883,54 @@ fn process_run(params: serde_json::Value) -> Result<serde_json::Value, ControlEr
             ProcessRunError::Io(_) => ControlErrorCode::OperationFailed,
         };
         ControlError::new(code, error.to_string())
-    })?;
-    serde_json::to_value(result)
-        .map_err(|error| ControlError::new(ControlErrorCode::Internal, error.to_string()))
+    };
+    let encode = |value: serde_json::Value| Ok(value);
+    match method {
+        ControlMethod::ProcessRun => {
+            let params = decode_params::<ProcessRunParams>(params)?;
+            let result = process_run::run(&params).map_err(map_err)?;
+            encode(
+                serde_json::to_value(result)
+                    .map_err(|error| ControlError::new(ControlErrorCode::Internal, error.to_string()))?,
+            )
+        }
+        ControlMethod::ProcessStart => {
+            let params = decode_params::<ProcessStartParams>(params)?;
+            let result = process_run::start(&params).map_err(map_err)?;
+            encode(
+                serde_json::to_value(result)
+                    .map_err(|error| ControlError::new(ControlErrorCode::Internal, error.to_string()))?,
+            )
+        }
+        ControlMethod::ProcessEvents => {
+            let params = decode_params::<ProcessEventsParams>(params)?;
+            let result = process_run::events(&params).map_err(map_err)?;
+            encode(
+                serde_json::to_value(result)
+                    .map_err(|error| ControlError::new(ControlErrorCode::Internal, error.to_string()))?,
+            )
+        }
+        ControlMethod::ProcessStdin => {
+            let params = decode_params::<ProcessStdinParams>(params)?;
+            let result = process_run::write_stdin(&params).map_err(map_err)?;
+            encode(
+                serde_json::to_value(result)
+                    .map_err(|error| ControlError::new(ControlErrorCode::Internal, error.to_string()))?,
+            )
+        }
+        ControlMethod::ProcessKill => {
+            let params = decode_params::<ProcessKillParams>(params)?;
+            let result = process_run::kill(&params).map_err(map_err)?;
+            encode(
+                serde_json::to_value(result)
+                    .map_err(|error| ControlError::new(ControlErrorCode::Internal, error.to_string()))?,
+            )
+        }
+        other => Err(ControlError::new(
+            ControlErrorCode::MethodNotFound,
+            format!("unsupported process method {other:?}"),
+        )),
+    }
 }
 
 /// 对端节点之间的对话消息（`node.peer_*`），只收对端节点：调用方是哪台机器取自连接。

@@ -49,6 +49,7 @@ icon_names! {
     Trash => "trash",
     Replace => "replace",
     CaseSensitive => "case-sensitive",
+    ChevronUp => "chevron-up",
     ChevronDown => "chevron-down",
     ChevronLeft => "chevron-left",
     ChevronRight => "chevron-right",

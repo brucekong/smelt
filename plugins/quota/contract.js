@@ -10,3 +10,7 @@ export const BAR = `${OWNER}/${BAR_NAME}`;
 /** 视图名：设置里的「账户额度」页，每家查不查。 */
 export const SETTINGS_NAME = "settings";
 export const SETTINGS_VIEW = `${OWNER}/${SETTINGS_NAME}`;
+
+/** 命令名：按需刷新指定（或全部）账户的额度。 */
+export const REFRESH_COMMAND_NAME = "refresh";
+export const REFRESH_COMMAND = `${OWNER}/${REFRESH_COMMAND_NAME}`;

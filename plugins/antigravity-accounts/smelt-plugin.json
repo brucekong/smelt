@@ -1,0 +1,6 @@
+{
+  "id": "smelt.antigravity-accounts",
+  "name": "Antigravity Accounts",
+  "version": "0.1.0",
+  "entry": "nsh.tsx"
+}

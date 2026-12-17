@@ -28,6 +28,7 @@ pub(crate) use daemon_states::DaemonStates;
 pub(crate) use runtimes::RuntimeKey;
 mod settings;
 mod status_item;
+mod swipe_nav;
 mod system_open;
 mod terminal_settings;
 mod updater;
@@ -336,6 +337,8 @@ struct Workspace {
     nsh_outlet_seq: u64,
     /// 宿主设置导航与 8 个宿主设置页的异步状态与缓存（渲染在 NSH 主壳）。
     host_settings: settings::HostSettingsState,
+    /// 窗口级双指横向滑动历史导航手势状态。
+    swipe_nav: swipe_nav::SwipeNavState,
     _nsh_shell_sub: Subscription,
     _nsh_shell_observe: Subscription,
     _settings_sel_sub: Subscription,
@@ -514,6 +517,7 @@ impl Workspace {
             nsh_outlet_args: HashMap::new(),
             nsh_outlet_seq: 0,
             host_settings: settings::HostSettingsState::new(),
+            swipe_nav: swipe_nav::SwipeNavState::default(),
             _nsh_shell_sub: nsh_shell_sub,
             _nsh_shell_observe: nsh_shell_observe,
             _settings_sel_sub: settings_sel_sub,
@@ -823,12 +827,35 @@ impl Render for Workspace {
             workspace_frame::background_image_layer(path, appearance.bg_image_opacity, cx)
         });
 
+        let ws_entity = cx.entity();
+        let swipe_capture = canvas(
+            move |_, window, _| {
+                let ws = ws_entity.clone();
+                window.on_mouse_event(move |ev: &gpui::ScrollEvent, phase, _window, cx| {
+                    if phase != gpui::DispatchPhase::Capture {
+                        return;
+                    }
+                    let stop = ws.update(cx, |this, cx| this.handle_swipe_scroll(ev, cx));
+                    if stop {
+                        cx.stop_propagation();
+                    }
+                });
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .size_0();
+
         // 壳层走界面字体（默认系统 UI）；终端/diff/代码块各自绑代码字体。
         div()
             .relative()
             .flex()
             .flex_col()
             .size_full()
+            .capture_any_mouse_down(cx.listener(|this, ev: &gpui::MouseDownEvent, _window, cx| {
+                this.handle_mouse_navigate(ev, cx);
+            }))
+            .child(swipe_capture)
             .child(window_floor)
             .children(background_image)
             .font_family(settings::resolved_ui_font_family(

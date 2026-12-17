@@ -1,0 +1,226 @@
+_version: 2
+title:
+  en: "Antigravity"
+  zh-CN: "Antigravity"
+subtitle:
+  en: "Chat and terminal agy share agy's Google account. Save multiple accounts here and switch anytime."
+  zh-CN: "聊天和终端中的 agy 共用 agy 的 Google 账户。在此保存多个账户，可随时切换。"
+command:
+  get_state:
+    en: "Read Antigravity accounts state"
+    zh-CN: "读取 Antigravity 账户状态"
+  select:
+    en: "Switch Antigravity account"
+    zh-CN: "切换 Antigravity 账户"
+  sync:
+    en: "Sync current agy login"
+    zh-CN: "同步当前 agy 登录"
+  add:
+    en: "Add Antigravity account"
+    zh-CN: "添加 Antigravity 账户"
+  restart_sessions:
+    en: "Restart idle Antigravity sessions"
+    zh-CN: "重启空闲的 Antigravity 会话"
+login_method:
+  title:
+    en: "Sign-in method"
+    zh-CN: "登录方式"
+  google:
+    en: "Google account"
+    zh-CN: "Google 账户"
+accounts:
+  title:
+    en: "Accounts"
+    zh-CN: "账户"
+  description:
+    en: "Sign in to another Google account. Saved accounts stay here so you can switch back anytime."
+    zh-CN: "登录另一个 Google 账户。多个账户都会保存在这里，可随时切换。"
+  add:
+    en: "Add account"
+    zh-CN: "添加账户"
+  adding:
+    en: "Signing in…"
+    zh-CN: "正在登录…"
+  adding_hint:
+    en: "Complete Google sign-in in your browser. Your current account has already been saved."
+    zh-CN: "请在浏览器中完成 Google 登录，当前账户已自动保留。"
+  sync_current:
+    en: "Import current agy login"
+    zh-CN: "导入当前 agy 登录"
+  refresh:
+    en: "Refresh accounts"
+    zh-CN: "刷新账户状态"
+  search_placeholder:
+    en: "Search accounts…"
+    zh-CN: "搜索账户…"
+  empty_title:
+    en: "No saved accounts yet"
+    zh-CN: "还没有保存的账户"
+  empty_description:
+    en: "Import agy's current Google login or sign in to add an account."
+    zh-CN: "可以导入本机 agy 当前的 Google 登录，或直接添加新账户。"
+  empty_search:
+    en: "No matching accounts"
+    zh-CN: "没有匹配的账户"
+  current_badge:
+    en: "Current"
+    zh-CN: "当前"
+  active_hint:
+    en: "agy's current login"
+    zh-CN: "agy 当前的登录"
+  inactive_hint:
+    en: "Click to switch agy to this account"
+    zh-CN: "新启动的 agy 将使用此账号"
+  unsaved_title:
+    en: "Unsigned or unsaved agy login detected"
+    zh-CN: "检测到尚未保存的 agy 登录"
+  unsaved_description:
+    en: "agy is signed in on this machine, but this login is not in your saved list yet."
+    zh-CN: "本机 agy 已登录，但该凭据尚未保存到账户列表中。"
+  unsupported_os:
+    en: "Multi-account switching currently requires a macOS host with Keychain access."
+    zh-CN: "多账户切换目前仅支持带钥匙串的 macOS 主机。"
+menu:
+  switch:
+    en: "Switch to this account"
+    zh-CN: "切换为此账户"
+  rename:
+    en: "Rename…"
+    zh-CN: "重命名…"
+  resync:
+    en: "Update saved credential from agy"
+    zh-CN: "从当前 agy 刷新凭据"
+  remove:
+    en: "Remove"
+    zh-CN: "移除"
+policy:
+  title:
+    en: "When switching accounts with running agy sessions"
+    zh-CN: "运行 agy 时切换账户"
+  description:
+    en: "Resumable idle sessions switch automatically. Busy sessions stay running so active turns aren't interrupted."
+    zh-CN: "可恢复的空闲会话会自动切换。忙碌中的会话会保持运行，不打断正在执行的轮次。"
+  restart_idle:
+    en: "Restart idle sessions"
+    zh-CN: "重启空闲会话"
+  keep_running:
+    en: "Keep running"
+    zh-CN: "保持运行"
+  ask:
+    en: "Ask each time"
+    zh-CN: "每次询问"
+status:
+  switched:
+    en: "Switched to %{account}."
+    zh-CN: "已切换到 %{account}。"
+  switched_restarted:
+    en: "Switched to %{account} and restarted %{count} idle session(s)."
+    zh-CN: "已切换到 %{account}，并重启了 %{count} 个空闲会话。"
+  switched_busy:
+    en: "Switched to %{account}. %{busy} active session(s) kept running."
+    zh-CN: "已切换到 %{account}；%{busy} 个忙碌中的会话保持运行。"
+  switched_restarted_busy:
+    en: "Switched to %{account}, restarted %{count} idle session(s), and kept %{busy} active session(s) running."
+    zh-CN: "已切换到 %{account}，重启了 %{count} 个空闲会话，另有 %{busy} 个忙碌中的会话保持运行。"
+  restarted_idle:
+    en: "Restarted %{count} idle session(s)."
+    zh-CN: "已重启 %{count} 个空闲会话。"
+  imported:
+    en: "Saved %{account}."
+    zh-CN: "已保存 %{account}。"
+  added:
+    en: "Signed in and saved %{account}."
+    zh-CN: "已登录并保存 %{account}。"
+dialog:
+  rename_title:
+    en: "Rename account"
+    zh-CN: "重命名账户"
+  rename_placeholder:
+    en: "Display name (leave empty to use email)"
+    zh-CN: "显示名称（留空则显示邮箱）"
+  remove_title:
+    en: "Remove saved account"
+    zh-CN: "移除已保存账户"
+  remove_description:
+    en: "Remove %{account} from saved accounts? This removes the saved copy from Smelt's keychain vault and does not sign out agy's active login."
+    zh-CN: "从已保存账户中移除 %{account}？只会删除 Smelt 中保存的副本，不会登出当前正在使用的 agy 登录。"
+  ask_restart_title:
+    en: "Restart idle Antigravity sessions?"
+    zh-CN: "重启空闲的 Antigravity 会话？"
+  ask_restart_description:
+    en: "Switched to %{account}. Restart %{count} idle Antigravity session(s) so they use the new account (conversation history is preserved)?"
+    zh-CN: "已切换到 %{account}。是否重启 %{count} 个空闲的 Antigravity 会话以立即使用新账号？（对话上下文会保留）"
+  ask_restart_confirm:
+    en: "Restart idle sessions"
+    zh-CN: "重启空闲会话"
+  ask_restart_cancel:
+    en: "Keep running"
+    zh-CN: "保持运行"
+  save:
+    en: "Save"
+    zh-CN: "保存"
+  cancel:
+    en: "Cancel"
+    zh-CN: "取消"
+  remove:
+    en: "Remove"
+    zh-CN: "移除"
+error:
+  not_signed_in:
+    en: "No active agy Google login found in Keychain."
+    zh-CN: "钥匙串中未找到有效的 agy Google 登录。"
+  api_key_not_supported:
+    en: "Current agy credential uses an API key, not a Google OAuth account."
+    zh-CN: "当前 agy 凭据是 API Key，不是 Google OAuth 账户。"
+  missing_email:
+    en: "Could not identify the Google account email from agy's credential."
+    zh-CN: "无法从 agy 凭据中识别 Google 账户邮箱。"
+  missing_vault_credential:
+    en: "Saved credential for this account is missing from Keychain. Sign in again to restore it."
+    zh-CN: "钥匙串中缺少该账户已保存的凭据，请重新登录后再切换。"
+  keychain_denied:
+    en: "Keychain access was denied or cancelled. Allow access when prompted and try again."
+    zh-CN: "钥匙串访问被拒绝或已取消，请在系统弹窗中允许访问后重试。"
+  agy_not_found:
+    en: "agy CLI was not found on this host."
+    zh-CN: "这台机器上未找到 agy 命令。"
+  login_failed:
+    en: "Google sign-in did not complete: %{reason}"
+    zh-CN: "Google 登录未完成：%{reason}"
+  login_timeout:
+    en: "Google sign-in timed out."
+    zh-CN: "Google 登录超时。"
+login:
+  title:
+    en: "Sign in with Google"
+    zh-CN: "使用 Google 登录"
+  starting:
+    en: "Starting Google sign-in…"
+    zh-CN: "正在打开 Google 登录…"
+  waiting:
+    en: "Complete sign-in in your browser, then paste the authorization code"
+    zh-CN: "在浏览器中完成登录，然后粘贴授权码"
+  verifying:
+    en: "Verifying authorization code…"
+    zh-CN: "正在验证授权码…"
+  code_placeholder:
+    en: "Paste authorization code"
+    zh-CN: "粘贴授权码"
+  continue:
+    en: "Continue"
+    zh-CN: "继续"
+  cancel:
+    en: "Cancel sign-in"
+    zh-CN: "取消登录"
+  not_opened:
+    en: "Page didn't open?"
+    zh-CN: "页面没有打开？"
+  copy_link:
+    en: "Copy sign-in link"
+    zh-CN: "复制登录链接"
+  copied_link:
+    en: "Sign-in link copied"
+    zh-CN: "已复制登录链接"
+  invalid_code:
+    en: "Paste the authorization code Google shows after signing in, or that page's URL."
+    zh-CN: "请粘贴 Google 登录完成后显示的授权码，或回调页面地址。"

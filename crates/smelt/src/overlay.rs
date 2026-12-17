@@ -23,6 +23,7 @@ impl Workspace {
             .absolute()
             .inset_0()
             .children(self.debug_hud.then(|| debug_hud(window, cx)))
+            .children(self.swipe_nav.render_indicator(window))
             .into_any_element()
     }
 }

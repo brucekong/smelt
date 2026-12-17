@@ -305,6 +305,16 @@ pub(crate) fn app_commands(workspace: &WorkspaceRef) -> Vec<CommandSpec> {
             api::set_view_badge(&args.view, args.label.map(Into::into), cx);
             Ok(())
         }),
+        api::SET_NAVIGATION_AVAILABILITY.spec(
+            api::text!("command.set_navigation_availability"),
+            |args, _, cx| {
+                cx.set_global(crate::swipe_nav::NavigationAvailability {
+                    can_back: args.can_back,
+                    can_forward: args.can_forward,
+                });
+                Ok(())
+            },
+        ),
         api::OPEN_VIEW
             .spec(api::text!("command.open_view"), move |args, window, cx| {
                 let window = main_window(window)?;

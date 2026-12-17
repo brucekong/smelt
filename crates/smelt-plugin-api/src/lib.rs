@@ -270,6 +270,24 @@ pub struct OpenInFileManager {
     pub path: PathBuf,
 }
 
+/// 窗口级后退 / 前进手势或侧键的方向。
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NavigateDirection {
+    Back,
+    Forward,
+}
+
+/// 告诉宿主当前是否允许触发后退 / 前进手势（用于决定窗口边缘是否拉出指示箭头）。
+pub const SET_NAVIGATION_AVAILABILITY: Command<SetNavigationAvailability, ()> =
+    Command::new("smelt.app/set-navigation-availability");
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SetNavigationAvailability {
+    pub can_back: bool,
+    pub can_forward: bool,
+}
+
 /// 宿主转给插件的事。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HostEvent {
@@ -349,6 +367,8 @@ pub enum HostEvent {
         machine: RuntimeKey,
         paths: Vec<String>,
     },
+    /// 用户触发了窗口级后退 / 前进手势（触摸板双指横滑或鼠标侧键），由有历史栈的插件响应。
+    Navigate(NavigateDirection),
 }
 
 /// 一条运行时话题推来的东西。载荷的形状见协议里那个话题的类型。

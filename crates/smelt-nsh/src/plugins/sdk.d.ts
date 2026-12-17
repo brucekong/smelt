@@ -18,6 +18,8 @@ export interface ViewSpec {
   icon?: SmeltIconPath | (string & {});
   draws_top_bar?: boolean;
   instances?: boolean;
+  /** 切走出口时隐藏保活而不卸载重建（仅对单例视图生效，默认 `false`）。 */
+  keep_alive?: boolean;
   settings?: ViewSettingsEntry;
 }
 
@@ -124,7 +126,8 @@ export type HostEvent =
   | { type: "safe_area_changed" }
   | { type: "themes_changed" }
   | { type: "overlay_changed" }
-  | { type: "notification_permission_changed" };
+  | { type: "notification_permission_changed" }
+  | { type: "navigate"; direction: "back" | "forward" };
 
 /** Register an async startup task; `smelt.plugin.ready` waits for all tasks (up to 3s). */
 export declare function bootTask(work: (() => Promise<unknown>) | Promise<unknown>): Promise<unknown>;

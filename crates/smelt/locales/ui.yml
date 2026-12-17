@@ -163,6 +163,9 @@ command:
   set_machine_access:
     en: "Change remote machine access"
     zh-CN: "改远程机器的权限"
+  set_navigation_availability:
+    en: "Update navigation availability"
+    zh-CN: "更新后退与前进可用状态"
   set_view_badge:
     en: "Set view badge"
     zh-CN: "设视图角标"

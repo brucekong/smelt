@@ -38,6 +38,9 @@ read_failed:
 refresh_one:
   en: "Check %{name} quota"
   zh-CN: "查询 %{name} 的额度"
+refresh_command:
+  en: "Refresh quota"
+  zh-CN: "刷新额度"
 refreshing:
   en: "%{hint} · refreshing…"
   zh-CN: "%{hint} · 正在刷新…"

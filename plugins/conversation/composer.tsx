@@ -29,6 +29,7 @@ import {
   theme,
   windowActive,
 } from "smelt/sdk";
+import { AntigravityAccountChip } from "./antigravity_account_chip.tsx";
 import { ElicitationCard, PermissionTray } from "./cards.tsx";
 import type { AttachedImage, ConversationModel } from "./conversation_model.ts";
 import { ct } from "./i18n.ts";
@@ -58,6 +59,8 @@ const ROOMY_INPUT_LINES = 3;
 export function Composer(props: {
   /** 草稿、附图、计划展开放在会话模型里：输入框卸下再挂上（切会话、分屏重排）都还在。 */
   conversation: ConversationModel;
+  agentId: () => string;
+  sessionId: () => string;
   machine: () => string | null;
   cwd: () => string | null;
   visible?: () => boolean;
@@ -835,6 +838,14 @@ export function Composer(props: {
             <View style={{ flex: 1 }} />
 
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <AntigravityAccountChip
+                agentId={props.agentId}
+                machine={props.machine}
+                sessionId={props.sessionId}
+                turnActive={props.turnActive}
+                onForceRestart={props.onForceRestart}
+              />
+
               <UsagePopover
                 usage={props.usage}
                 breakdown={props.usageBreakdown}

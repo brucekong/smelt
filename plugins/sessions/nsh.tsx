@@ -112,7 +112,7 @@ import {
   restoreTree,
   updateSplitSizes,
 } from "./split_tree.js";
-import { forgetConversation } from "smelt/conversation";
+import { configurePinnedLinksStore, forgetConversation } from "smelt/conversation";
 import { createSessionsStore } from "./store.js";
 import {
   applyAgentSettingsChanged,
@@ -186,6 +186,7 @@ interface CloseConfirmState {
 // ---- 全局状态（跨 root 与 session 视图共享） ----
 
 const sessionsStore = createSessionsStore(store);
+configurePinnedLinksStore(store);
 const selection = signal<SelectionState>({ kind: "none" });
 const liveKeys = signal<string[]>([]);
 /** 打开过的会话的分屏状态：会话从目录里没了才丢（只是数据，界面只挂选中的那段）。 */

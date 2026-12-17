@@ -64,7 +64,7 @@ export function Slot(props: {
   class?: string;
   style?: any;
 }) {
-  const instance = `${ownerPrefix}:${++nextInstance}`;
+  let instance = `${ownerPrefix}:${++nextInstance}`;
   const target = `smelt:i:${instance}`;
   let mounted = false;
   let lastPlugin = "";
@@ -84,6 +84,7 @@ export function Slot(props: {
       enqueue({ op: "mount", instance, target, plugin, view, args });
     } else if (plugin !== lastPlugin || view !== lastView) {
       enqueue({ op: "unmount", instance });
+      instance = `${ownerPrefix}:${++nextInstance}`;
       lastPlugin = plugin;
       lastView = view;
       lastArgsJson = argsJson;

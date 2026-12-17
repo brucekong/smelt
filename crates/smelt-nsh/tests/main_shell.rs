@@ -214,6 +214,7 @@ fn stub_spec(name: &str) -> ViewSpec {
         draws_top_bar: true,
         settings: None,
         instances: false,
+        keep_alive: false,
         fills: Vec::new(),
         build: Rc::new(|_, cx| -> Rc<dyn ViewHandle> { Rc::new(cx.new(|_| StubView)) }),
     }
@@ -415,6 +416,7 @@ bootTask(async () => {
     let expected_views = [
         "smelt.agents/main",
         "smelt.agents/settings",
+        "smelt.antigravity-accounts/settings",
         "smelt.archive/button",
         "smelt.automations/main",
         "smelt.capabilities/main",
@@ -439,6 +441,11 @@ bootTask(async () => {
         "smelt.agents/agent-settings",
         "smelt.agents/edit-agent-settings",
         "smelt.agents/new-conversation",
+        "smelt.antigravity-accounts/get-state",
+        "smelt.antigravity-accounts/select",
+        "smelt.antigravity-accounts/sync",
+        "smelt.antigravity-accounts/add",
+        "smelt.antigravity-accounts/restart-sessions",
         "smelt.capabilities/open-on-machine",
         "smelt.desktop/open",
         "smelt.files/open",
@@ -449,6 +456,7 @@ bootTask(async () => {
         "smelt.ide/open-with",
         "smelt.machines/add-machine",
         "smelt.machines/remove",
+        "smelt.quota/refresh",
         "smelt.session-list/reveal-in-list",
         "smelt.session-list/new-session",
         "smelt.session-list/open-project",
@@ -530,13 +538,13 @@ bootTask(async () => {
         );
     });
 
-    // 所有 21 个内置插件（含共享模块 smelt.conversation、smelt.avatar、纯主题 smelt.themes、纯布局 smelt.layouts）都无编译/运行错误。
+    // 所有 22 个内置插件（含共享模块 smelt.conversation、smelt.avatar、纯主题 smelt.themes、纯布局 smelt.layouts）都无编译/运行错误。
     let plugins = shell.read_with(cx, |s, _| s.installed_plugins());
     let builtin_count = plugins
         .iter()
         .filter(|p| p.source == PluginSource::Builtin)
         .count();
-    assert_eq!(builtin_count, 21, "应发现 21 个内置插件：{plugins:?}");
+    assert_eq!(builtin_count, 22, "应发现 22 个内置插件：{plugins:?}");
     for p in &plugins {
         assert!(p.error.is_none(), "插件 {} 报错：{:?}", p.id, p.error);
     }
@@ -842,6 +850,7 @@ bootTask(async () => {
     // 切到设置页里的全部 JS 设置视图，确认渲染无致命错误，且额度设置页发起了 quota.settings.get。
     for (id, title) in [
         ("smelt.agents/settings", "Agents"),
+        ("smelt.antigravity-accounts/settings", "Antigravity"),
         ("smelt.capabilities/models", "Models"),
         ("smelt.capabilities/memory", "Memory"),
         ("smelt.machines/remote", "Remote"),

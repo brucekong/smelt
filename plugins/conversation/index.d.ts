@@ -62,4 +62,6 @@ export interface SmeltConversationProps {
  */
 export declare function forgetConversation(machine: string | null, sessionId: string): void;
 
+export declare function configurePinnedLinksStore(pluginStore: unknown): void;
+
 export declare function SmeltConversation(props: SmeltConversationProps): JSX.Element;
